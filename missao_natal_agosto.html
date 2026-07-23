@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão Natal 2026 — Agosto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D1321; --panel:#151D30; --panel2:#1B2540; --line:#26314F;
+    --text:#E9EDF6; --muted:#8792AB; --go:#39D98A; --gold:#F2B84B; --red:#F26D6D;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+  html,body{background:var(--ink); color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:16px}
+  .wrap{max-width:560px; margin:0 auto; padding:16px 14px 90px}
+
+  header{padding:14px 4px 4px}
+  .eyebrow{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.22em; color:var(--gold); text-transform:uppercase}
+  h1{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:clamp(25px,7vw,32px); line-height:1.05; margin:6px 0 2px}
+  h1 .x{color:var(--go)}
+  .sub{color:var(--muted); font-size:13px}
+  .counters{display:flex; gap:8px; margin:14px 0 0}
+  .counter{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:10px 6px; text-align:center}
+  .counter b{display:block; font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:800}
+  .counter span{font-size:10px; color:var(--muted); letter-spacing:.05em; text-transform:uppercase}
+  .counter.gold b{color:var(--gold)} .counter.go b{color:var(--go)}
+
+  /* day selector */
+  .daynav{display:flex; align-items:center; gap:8px; margin:18px 0 10px}
+  .daynav button.nav{width:42px; height:42px; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--text); font-size:18px; cursor:pointer}
+  .daynav .current{flex:1; text-align:center; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:8px 4px; cursor:pointer}
+  .daynav .current b{display:block; font-family:'JetBrains Mono',monospace; font-size:16px; color:var(--gold)}
+  .daynav .current small{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em}
+  .daypct{margin:0 4px 14px}
+  .daypct .lbl{display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:5px}
+  .bar{height:9px; background:var(--panel2); border-radius:99px; overflow:hidden; border:1px solid var(--line)}
+  .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--go),var(--gold)); border-radius:99px; transition:width .35s ease}
+
+  /* routine list */
+  .routine{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .routine li{display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line); list-style:none}
+  .routine li:last-child{border-bottom:none}
+  .hora{flex:none; width:52px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); padding-top:4px}
+  .chk{flex:none; width:26px; height:26px; border:2px solid var(--line); border-radius:9px; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s}
+  .chk:focus-visible{outline:2px solid var(--go); outline-offset:2px}
+  .chk svg{opacity:0; transform:scale(.5); transition:all .15s}
+  li.done .chk{background:var(--go); border-color:var(--go)}
+  li.done .chk svg{opacity:1; transform:scale(1)}
+  li.food .chk{border-radius:50%}
+  li.done.food .chk{background:var(--gold); border-color:var(--gold)}
+  .r-label{flex:1; font-size:14.5px; line-height:1.35; cursor:pointer; padding-top:2px}
+  .r-label small{display:block; color:var(--muted); font-size:12px; margin-top:1px}
+  li.done .r-label{color:var(--muted)}
+  li.done .r-label b{text-decoration:line-through}
+  .freebadge{margin:10px 14px; padding:10px 12px; background:var(--panel2); border-radius:10px; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .freebadge b{color:var(--gold)}
+
+  /* month overview dots */
+  .month{margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+  .month h2{font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
+  .mgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+  .mday{aspect-ratio:1; border-radius:9px; background:var(--panel2); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); transition:all .12s}
+  .mday.sel{border-color:var(--gold); color:var(--gold)}
+  .mday .fill{width:60%; height:4px; border-radius:99px; background:var(--line); margin-top:4px; overflow:hidden}
+  .mday .fill i{display:block; height:100%; background:var(--go)}
+  .mday.p100{background:rgba(57,217,138,.14); border-color:var(--go); color:var(--go)}
+  .wdlbl{text-align:center; font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); text-transform:uppercase}
+
+  /* weekly missions */
+  section{margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .sec-head{display:flex; align-items:center; gap:10px; padding:14px; cursor:pointer; user-select:none}
+  .sec-head:focus-visible{outline:2px solid var(--go); outline-offset:-2px}
+  .tag{font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; letter-spacing:.14em; padding:4px 8px; border-radius:6px; background:var(--panel2); color:var(--gold); white-space:nowrap}
+  .sec-title{flex:1; min-width:0}
+  .sec-title b{display:block; font-size:15px}
+  .sec-title small{color:var(--muted); font-size:12px}
+  .sec-pct{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted)}
+  .sec-pct.done{color:var(--go)}
+  .chev{color:var(--muted); transition:transform .25s}
+  section.open .chev{transform:rotate(180deg)}
+  .sec-body{display:none; border-top:1px solid var(--line)}
+  section.open .sec-body{display:block}
+  ul.tasks{list-style:none}
+  ul.tasks li{display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line)}
+  ul.tasks li:last-child{border-bottom:none}
+  ul.tasks .chk{margin-top:1px; width:24px; height:24px}
+  .t-label{flex:1; font-size:14.5px; line-height:1.4; cursor:pointer}
+  ul.tasks li.done .t-label{color:var(--muted); text-decoration:line-through}
+  .del{flex:none; background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer; padding:2px 4px}
+  .del:hover{color:var(--red)}
+  .addrow{display:flex; gap:8px; padding:12px 14px}
+  .addrow input{flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); font-family:inherit; font-size:14px; padding:10px 12px}
+  .addrow input::placeholder{color:var(--muted)}
+  .addrow button{background:var(--panel2); border:1px solid var(--line); color:var(--go); font-family:'JetBrains Mono',monospace; font-weight:800; border-radius:10px; padding:0 16px; font-size:18px; cursor:pointer}
+
+  .foot{margin-top:26px; text-align:center}
+  .foot p{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.1em}
+  .reset{margin-top:10px; background:none; border:1px solid var(--line); color:var(--muted); font-size:12px; border-radius:10px; padding:8px 14px; cursor:pointer}
+  .reset:hover{color:var(--red); border-color:var(--red)}
+  .savestate{position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); opacity:0; transition:opacity .3s; pointer-events:none}
+  .savestate.show{opacity:1}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Operação · Vaga internacional · $6K/mês</div>
+    <h1>MISSÃO<span class="x">_</span>NATAL</h1>
+    <div class="sub">Oferta assinada até 24/12/2026 · Fase 1: Agosto</div>
+    <div class="counters">
+      <div class="counter gold"><b id="d-natal">—</b><span>dias p/ Natal</span></div>
+      <div class="counter go"><b id="streak">0</b><span>streak inglês</span></div>
+      <div class="counter"><b id="perfect">0</b><span>dias 100%</span></div>
+    </div>
+  </header>
+
+  <!-- DAY VIEW -->
+  <div class="daynav">
+    <button class="nav" onclick="shiftDay(-1)" aria-label="dia anterior">‹</button>
+    <div class="current" onclick="goToday()" title="voltar para hoje">
+      <b id="dv-date">01/08</b><small id="dv-wd">sábado</small>
+    </div>
+    <button class="nav" onclick="shiftDay(1)" aria-label="próximo dia">›</button>
+  </div>
+  <div class="daypct">
+    <div class="lbl"><span>DIA COMPLETO</span><span id="dv-pct">0%</span></div>
+    <div class="bar"><i id="dv-bar"></i></div>
+  </div>
+  <ul class="routine" id="routine"></ul>
+
+  <!-- MONTH OVERVIEW -->
+  <div class="month">
+    <h2>Agosto · visão do mês</h2>
+    <div class="mgrid" id="wdrow"></div>
+    <div class="mgrid" id="mgrid" style="margin-top:6px"></div>
+  </div>
+
+  <!-- WEEKLY MISSIONS -->
+  <div id="sections"></div>
+
+  <div class="foot">
+    <p>SEM FALHA · 01/08 → 24/12</p>
+    <button class="reset" onclick="resetAll()">Zerar tudo</button>
+  </div>
+</div>
+<div class="savestate" id="savestate">salvo ✓</div>
+
+<script>
+const KEY='missao_natal_agosto_v2';
+
+/* ---------- daily routine templates ---------- */
+/* weekday: 1=Mon ... 5=Fri, 6=Sat, 0=Sun */
+const WAR={
+  1:{t:'Bloco de Guerra: Estudo técnico',s:'SQL avançado / Python — aprofundar o treino do almoço'},
+  2:{t:'Bloco de Guerra: Mock interview c/ Claude',s:'Inglês, 45-60min + revisão dos erros'},
+  3:{t:'Bloco de Guerra: Projeto',s:'GitHub / documentação / Finance Platform'},
+  4:{t:'Bloco de Guerra: Cambly + aplicações',s:'30min nativo + vagas Brazil-eligible'},
+  5:{t:'Bloco de Guerra: Aplicações',s:'Vagas + msg a hiring managers · fecha 21:30 — noite LIVRE'},
+};
+function dayTemplate(wd){
+  if(wd>=1 && wd<=5){ // weekday
+    return [
+      {h:'05:30',t:'Acordar sem soneca',s:''},
+      {h:'05:35',t:'Refeição 1',s:'pré-treino',f:1},
+      {h:'06:00',t:'Academia',s:'2h de treino'},
+      {h:'08:30',t:'Trabalho — bloco manhã',s:'até 12:00'},
+      {h:'12:00',t:'Refeição 2 — almoço',s:'',f:1},
+      {h:'12:40',t:'Inglês 30min',s:'BeConfident — speaking'},
+      {h:'13:15',t:'SQL 20min',s:'DataLemur — 3 exercícios'},
+      {h:'14:00',t:'Trabalho — bloco tarde',s:'até 17:00'},
+      {h:'17:00',t:'Refeição 3',s:'lanche',f:1},
+      {h:'17:10',t:'Duolingo 15min',s:'streak do dia 🔥'},
+      {h:'17:30',t:'Trabalho — bloco final',s:'até 19:00'},
+      {h:'19:30',t:'Refeição 4 — jantar',s:'',f:1},
+      {h:'20:00',t:WAR[wd].t,s:WAR[wd].s},
+      {h:'23:30',t:'Dormir no horário',s:'6h — sem tela depois de 22:45'},
+    ];
+  }
+  if(wd===6){ // saturday
+    return [
+      {h:'07:30',t:'Acordar (8h de sono ✓)',s:''},
+      {h:'08:00',t:'Refeição 1 — café',s:'',f:1},
+      {h:'08:30',t:'Projeto — bloco profundo',s:'3h · Finance Platform / GitHub'},
+      {h:'12:00',t:'Refeição 2 — almoço',s:'',f:1},
+      {h:'14:00',t:'Cambly ou mock c/ Claude',s:'1h de inglês falado'},
+      {h:'15:00',t:'LIVRE',s:'família, vida, Protocolo70 — culpa zero'},
+      {h:'17:30',t:'Refeição 3',s:'lanche',f:1},
+      {h:'19:30',t:'Refeição 4 — jantar',s:'',f:1},
+      {h:'23:30',t:'Dormir no horário',s:'8h de sono — sagrado'},
+    ];
+  }
+  // sunday
+  return [
+    {h:'07:30',t:'Acordar (8h de sono ✓)',s:''},
+    {h:'08:00',t:'Refeição 1 — café',s:'',f:1},
+    {h:'—',t:'Manhã LIVRE',s:'descanso é parte do treino'},
+    {h:'12:00',t:'Refeição 2 — almoço',s:'',f:1},
+    {h:'16:00',t:'Batch de aplicações + planejamento',s:'2h — organizar a semana'},
+    {h:'17:30',t:'Refeição 3',s:'lanche',f:1},
+    {h:'19:30',t:'Refeição 4 — jantar',s:'',f:1},
+    {h:'20:00',t:'Inglês leve',s:'Duolingo + revisão — manter o streak 🔥'},
+    {h:'23:30',t:'Dormir no horário',s:'8h de sono — sagrado'},
+  ];
+}
+/* english items per template (for streak): weekday idx 5 & 9; sat idx 4; sun idx 7 */
+function enIdx(wd){ return wd>=1&&wd<=5 ? [5,9] : wd===6 ? [4] : [7]; }
+
+/* ---------- weekly missions ---------- */
+const SECTIONS=[
+  { id:'pre', tag:'PRÉ', title:'Pré-missão', dates:'23 – 31/07 · arsenal antes do tiro', tasks:[
+    'Enviar email + telefone pro Claude fechar o CV',
+    'Criar conta GitHub (usuário profissional)',
+    'Criar/ajustar URL personalizada do LinkedIn',
+    'Tirar foto profissional (LinkedIn)',
+    'Instalar BeConfident + teste de nivelamento',
+    'Instalar Duolingo + teste de nivelamento',
+    'Passar resultado dos nivelamentos pro Claude',
+    'Definir horários fixos: academia, refeições, sono',
+  ]},
+  { id:'s1', tag:'SEM 1', title:'Arsenal no ar', dates:'01 – 09/08', tasks:[
+    'CV final revisado e aprovado (versão TI)',
+    'LinkedIn 100% em inglês publicado',
+    'GitHub com README de perfil em inglês',
+    'Rotina diária rodando (7 dias marcados no app)',
+  ]},
+  { id:'s2', tag:'SEM 2', title:'Pitch & mocks', dates:'10 – 16/08', tasks:[
+    'Versões do CV: Financeiro, Industrial, Comercial',
+    'Pitch de 60s escrito em inglês',
+    'Pitch decorado (falar sem ler)',
+    '1ª mock interview com o Claude',
+    'Documentar HUNTER no GitHub (README EN)',
+    'Documentar XRAV no GitHub (README EN)',
+  ]},
+  { id:'s3', tag:'SEM 3', title:'Cambly entra', dates:'17 – 23/08', tasks:[
+    'Assinar Cambly',
+    '1ª sessão Cambly (job interview practice)',
+    '2ª sessão Cambly',
+    'Mock c/ Claude #2 (comportamental)',
+    'Mock c/ Claude #3 (comportamental)',
+    'Template de mensagem p/ hiring manager pronto',
+  ]},
+  { id:'s4', tag:'SEM 4', title:'Primeiros tiros', dates:'24 – 31/08', tasks:[
+    'Mock técnico #1 (cases Cielo em inglês)',
+    'Mock técnico #2 (SQL em inglês)',
+    'Aplicação 1 (Brazil eligible)','Aplicação 2','Aplicação 3','Aplicação 4','Aplicação 5',
+    'Checkpoint 31/08: streak de 31 dias de inglês',
+  ]},
+];
+
+let state={days:{},checks:{},custom:{},_open:{pre:true}};
+let selDay=defaultDay();
+
+function defaultDay(){
+  const t=new Date();
+  if(t.getFullYear()===2026&&t.getMonth()===7) return t.getDate();
+  if(t<new Date(2026,7,1)) return 1;
+  return 31;
+}
+const WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const wdOf=d=>new Date(2026,7,d).getDay();
+
+/* ---------- storage ---------- */
+async function load(){
+  try{const r=await window.storage.get(KEY); if(r&&r.value) state=JSON.parse(r.value);}catch(e){}
+  renderAll();
+}
+let t=null;
+function save(){
+  clearTimeout(t);
+  t=setTimeout(async()=>{
+    try{await window.storage.set(KEY,JSON.stringify(state)); flash('salvo ✓');}
+    catch(e){flash('erro ao salvar — tente de novo');}
+  },300);
+}
+function flash(m){const el=document.getElementById('savestate');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1200);}
+async function resetAll(){
+  if(!confirm('Zerar TODOS os checkpoints de agosto?'))return;
+  state={days:{},checks:{},custom:{},_open:{pre:true}};
+  try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}
+  renderAll();
+}
+
+/* ---------- day view ---------- */
+const ICON='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-6.5" stroke="#0D1321" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderDay(){
+  const wd=wdOf(selDay);
+  const tpl=dayTemplate(wd);
+  document.getElementById('dv-date').textContent=String(selDay).padStart(2,'0')+'/08';
+  document.getElementById('dv-wd').textContent=WD[wd];
+  const dk='d'+selDay;
+  const checks=state.days[dk]||{};
+  const ul=document.getElementById('routine');
+  ul.innerHTML=tpl.map((it,i)=>`
+    <li class="${checks[i]?'done':''} ${it.f?'food':''}">
+      <span class="hora">${it.h}</span>
+      <button class="chk" aria-label="marcar" onclick="toggleDay(${i})">${ICON}</button>
+      <span class="r-label" onclick="toggleDay(${i})"><b>${it.t}</b>${it.s?`<small>${it.s}</small>`:''}</span>
+    </li>`).join('');
+  const done=tpl.filter((_,i)=>checks[i]).length;
+  const pct=Math.round(done/tpl.length*100);
+  document.getElementById('dv-bar').style.width=pct+'%';
+  document.getElementById('dv-pct').textContent=done+'/'+tpl.length+' · '+pct+'%';
+}
+function toggleDay(i){
+  const dk='d'+selDay;
+  state.days[dk]=state.days[dk]||{};
+  state.days[dk][i]=!state.days[dk][i];
+  save(); renderDay(); renderMonth(); renderCounters();
+}
+function shiftDay(n){ selDay=Math.min(31,Math.max(1,selDay+n)); renderDay(); renderMonth(); }
+function goToday(){ selDay=defaultDay(); renderDay(); renderMonth(); }
+
+/* ---------- month grid ---------- */
+function dayPct(d){
+  const tpl=dayTemplate(wdOf(d));
+  const checks=state.days['d'+d]||{};
+  const done=tpl.filter((_,i)=>checks[i]).length;
+  return Math.round(done/tpl.length*100);
+}
+function renderMonth(){
+  const wdrow=document.getElementById('wdrow');
+  wdrow.innerHTML=['S','T','Q','Q','S','S','D'].map(w=>`<div class="wdlbl">${w}</div>`).join('');
+  /* aug 1 2026 = saturday; grid starts monday */
+  const grid=document.getElementById('mgrid');
+  let cells='';
+  const firstWd=wdOf(1); // 6 (sat)
+  const lead=(firstWd+6)%7; // monday-based offset
+  for(let i=0;i<lead;i++) cells+='<div></div>';
+  for(let d=1;d<=31;d++){
+    const p=dayPct(d);
+    cells+=`<div class="mday ${p===100?'p100':''} ${d===selDay?'sel':''}" onclick="selDay=${d};renderDay();renderMonth();">
+      ${d}<span class="fill"><i style="width:${p}%"></i></span></div>`;
+  }
+  grid.innerHTML=cells;
+}
+
+/* ---------- counters ---------- */
+function renderCounters(){
+  const natal=new Date(2026,11,24);
+  document.getElementById('d-natal').textContent=Math.max(0,Math.ceil((natal-new Date())/86400000));
+  /* perfect days */
+  let perfect=0; for(let d=1;d<=31;d++) if(dayPct(d)===100) perfect++;
+  document.getElementById('perfect').textContent=perfect;
+  /* english streak: consecutive days (from day 1) where all EN items checked; broken by past unchecked day */
+  const today=new Date();
+  const isAug=today.getFullYear()===2026&&today.getMonth()===7;
+  const lastDay=isAug?today.getDate():(today>new Date(2026,7,31)?31:0);
+  let run=0,best=0;
+  for(let d=1;d<=31;d++){
+    const idxs=enIdx(wdOf(d));
+    const checks=state.days['d'+d]||{};
+    const ok=idxs.every(i=>checks[i]);
+    if(ok){run++;best=run;}
+    else if(d<lastDay){run=0;best=0;}
+    else if(d>=lastDay) break;
+  }
+  document.getElementById('streak').textContent=best;
+}
+
+/* ---------- weekly sections ---------- */
+function renderSections(){
+  const host=document.getElementById('sections');
+  host.innerHTML='';
+  SECTIONS.forEach(sec=>{
+    const custom=state.custom[sec.id]||[];
+    const all=[...sec.tasks.map((t,i)=>({id:sec.id+'_'+i,label:t,fixed:true})),
+               ...custom.map((t,i)=>({id:sec.id+'_c'+i,label:t,fixed:false,ci:i}))];
+    const done=all.filter(x=>state.checks[x.id]).length;
+    const el=document.createElement('section');
+    el.id='sec-'+sec.id;
+    if(state._open&&state._open[sec.id])el.classList.add('open');
+    el.innerHTML=`
+      <div class="sec-head" role="button" tabindex="0" onclick="toggleSec('${sec.id}')" onkeydown="if(event.key==='Enter')toggleSec('${sec.id}')">
+        <span class="tag">${sec.tag}</span>
+        <div class="sec-title"><b>${sec.title}</b><small>${sec.dates}</small></div>
+        <span class="sec-pct ${done===all.length?'done':''}">${done}/${all.length}</span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="sec-body">
+        <ul class="tasks">
+          ${all.map(x=>`
+            <li class="${state.checks[x.id]?'done':''}">
+              <button class="chk" aria-label="marcar" onclick="toggleTask('${x.id}')">${ICON}</button>
+              <span class="t-label" onclick="toggleTask('${x.id}')">${x.label}</span>
+              ${x.fixed?'':`<button class="del" aria-label="remover" onclick="delCustom('${sec.id}',${x.ci})">×</button>`}
+            </li>`).join('')}
+        </ul>
+        <div class="addrow">
+          <input id="add-${sec.id}" placeholder="Adicionar tarefa..." onkeydown="if(event.key==='Enter')addCustom('${sec.id}')">
+          <button onclick="addCustom('${sec.id}')" aria-label="adicionar">+</button>
+        </div>
+      </div>`;
+    host.appendChild(el);
+  });
+}
+function toggleTask(id){state.checks[id]=!state.checks[id];save();renderSections();}
+function toggleSec(id){
+  state._open=state._open||{};
+  state._open[id]=!state._open[id];
+  save();renderSections();
+}
+function addCustom(secId){
+  const inp=document.getElementById('add-'+secId);
+  const v=inp.value.trim(); if(!v)return;
+  state.custom[secId]=state.custom[secId]||[];
+  state.custom[secId].push(v);
+  state._open[secId]=true;
+  save();renderSections();
+}
+function delCustom(secId,i){
+  (state.custom[secId]||[]).splice(i,1);
+  const nc={};
+  Object.keys(state.checks).forEach(k=>{
+    if(k.startsWith(secId+'_c')){
+      const idx=parseInt(k.split('_c')[1]);
+      if(idx<i)nc[k]=state.checks[k];
+      else if(idx>i)nc[secId+'_c'+(idx-1)]=state.checks[k];
+    }else nc[k]=state.checks[k];
+  });
+  state.checks=nc;save();renderSections();
+}
+
+function renderAll(){renderDay();renderMonth();renderCounters();renderSections();}
+load();
+</script>
+</body>
+</html>
