@@ -263,23 +263,23 @@ const WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const wdOf=d=>new Date(2026,7,d).getDay();
 
 /* ---------- storage ---------- */
-async function load(){
-  try{const r=await window.storage.get(KEY); if(r&&r.value) state=JSON.parse(r.value);}catch(e){}
+function load(){
+  try{const r=localStorage.getItem(KEY); if(r) state=JSON.parse(r);}catch(e){}
   renderAll();
 }
 let t=null;
 function save(){
   clearTimeout(t);
-  t=setTimeout(async()=>{
-    try{await window.storage.set(KEY,JSON.stringify(state)); flash('salvo ✓');}
+  t=setTimeout(()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(state)); flash('salvo ✓');}
     catch(e){flash('erro ao salvar — tente de novo');}
   },300);
 }
 function flash(m){const el=document.getElementById('savestate');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1200);}
-async function resetAll(){
+function resetAll(){
   if(!confirm('Zerar TODOS os checkpoints de agosto?'))return;
   state={days:{},checks:{},custom:{},_open:{pre:true}};
-  try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
   renderAll();
 }
 
